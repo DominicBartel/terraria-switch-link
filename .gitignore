@@ -1,0 +1,12 @@
+# Never publish game files, worlds, passwords or captures
+*.exe
+*.dll
+*.zip
+*.wld*
+*.pcap*
+data/
+serverconfig.txt
+bin/
+obj/
+_video-notes/
+dist/

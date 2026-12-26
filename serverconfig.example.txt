@@ -1,0 +1,12 @@
+world=/data/worlds/world.wld
+worldpath=/data/worlds
+worldname=MyWorld
+autocreate=2
+difficulty=0
+maxplayers=8
+port=7777
+password=change-me
+motd=Welcome!
+secure=1
+upnp=0
+language=en-US
