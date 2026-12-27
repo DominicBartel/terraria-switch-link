@@ -15,6 +15,10 @@ They work together: the mirror can connect to a patched server too.
 
 No game files are included. Both tools get what they need from your own copy or from terraria.org. Nothing is changed on the Switch.
 
+[![Watch the video guide on YouTube](https://i.ytimg.com/vi/k1-gGPF-MXw/maxresdefault.jpg)](https://youtu.be/k1-gGPF-MXw)
+
+**[Watch the video guide](https://youtu.be/k1-gGPF-MXw)** (2:25)
+
 ## What happens without it
 
 The Switch finds the server, accepts the password, loads the world, and then leaves by itself less than a second after joining. The server never kicks it.
