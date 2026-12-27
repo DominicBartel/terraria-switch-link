@@ -7,7 +7,7 @@ In Terraria 1.4.6, a Nintendo Switch can join a game that someone hosts from ins
 | Runs on | A Windows PC on the Switch's network | The server |
 | Changes the server? | No | Yes, two lines |
 | Switch and server in different homes? | Yes | Not by itself: the Switch only lists local games |
-| Status | Worked with one Switch and an unpatched 1.4.6.2 server | Worked with one Switch, server 1.4.6.2 on Linux |
+| Status | Worked with one Switch, on a home server and on a public server in another country | Worked with one Switch, server 1.4.6.2 on Linux |
 
 They work together: the mirror can connect to a patched server too.
 
@@ -41,6 +41,12 @@ Windows may warn that the app is from an unknown publisher, because it isn't sig
 - To show a different name: `TerrariaSwitchMirror.exe play.example.com 7777 --name=Friends`
 - Everyone using the same mirror reaches the server from one address, so an address ban affects all of them.
 - The server's owner needs TCP port 7777 open, as for any PC player.
+
+**If the server refuses you,** the mirror's window shows the reason. Two common ones:
+- **Your character's name.** Some servers only allow plain letters and numbers.
+- **Your address.** Some public servers block proxies and similar connections. Ask the owner first, don't keep retrying, and don't try to get around a block.
+
+Stuck? Open an issue and paste what the window says.
 
 ## Server patch, option 1: Docker on Linux
 

@@ -22,10 +22,17 @@ class Mirror(string server, int serverPort, bool addHostMessage = true)
     public void FetchInfo()
     {
         using var c = Dial();
-        c.ReceiveTimeout = 10_000;
-        var greeting = Message.Read(c.GetStream());
-        if (greeting.Kind != Message.ServerInfo) throw new InvalidDataException("that doesn't look like a Terraria 1.4.6 server");
-        info = ServerInfo.Parse(greeting.Payload);
+        c.ReceiveTimeout = 4_000;
+        // Some big public servers run custom software that stays silent until the player says hello.
+        // The greeting is only used for the name in the Local list, so carry on without it.
+        info = new ServerInfo(server, 4200, false, 0, 255, 0);
+        try
+        {
+            var first = Message.Read(c.GetStream());
+            if (first.Kind == Message.ServerInfo) info = ServerInfo.Parse(first.Payload);
+        }
+        catch (EndOfStreamException) { throw new IOException("the server closed the connection"); }
+        catch (IOException e) when (e.InnerException is SocketException { SocketErrorCode: SocketError.TimedOut }) { }
     }
 
     public void Listen(int firstPort, int tries)
@@ -63,7 +70,7 @@ class Mirror(string server, int serverPort, bool addHostMessage = true)
     {
         public readonly BlockingCollection<byte[]> FromDevice = [];
         readonly Mirror mirror; readonly uint id; readonly string who; readonly DateTime started = DateTime.Now;
-        TcpClient upstream; int ended;
+        TcpClient upstream; int ended; volatile byte[] platform;
 
         public Session(Mirror mirror, uint id)
         {
@@ -86,12 +93,13 @@ class Mirror(string server, int serverPort, bool addHostMessage = true)
 
         void DeviceToServer(Stream server)
         {
-            byte[] platform = null; bool told = false;
+            bool told = false;
             var device = new QueueStream(FromDevice);
             while (true)
             {
                 var m = Message.Read(device);
-                if (m.Kind == Message.PlatformInfo && m.Payload.Length >= 4) platform = m.Payload;
+                // Sent again whenever the server gives the player a new slot, for example when moving between worlds.
+                if (m.Kind == Message.PlatformInfo && m.Payload.Length >= 4) { platform = m.Payload; told = false; }
                 if (m.Kind == Message.Spawn && !told && mirror.addHost)
                 {
                     told = true;
@@ -113,7 +121,9 @@ class Mirror(string server, int serverPort, bool addHostMessage = true)
                     var m = Message.Read(server);
                     pace.Wait(m.Payload.Length + 3);
                     if (m.Kind == Message.ServerInfo) mirror.info = ServerInfo.Parse(m.Payload);
-                    if (m.Kind == Message.Kick) Log($"{who} was refused by the server (wrong password, version, or banned)");
+                    if (m.Kind == Message.Kick) Log($"{who} was refused by the server: {m.KickReason()}");
+                    // If the server passes on this player's own info as "not the host", correct it.
+                    if (m.Kind == Message.PlatformInfo && mirror.addHost && platform is byte[] own && m.Payload.Length >= 4 && m.Payload[0] == own[0]) m = Message.AsHost(m.Payload);
                     Gns.Send(id, m.ToBytes());
                 }
             }

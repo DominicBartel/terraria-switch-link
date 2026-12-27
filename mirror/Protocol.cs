@@ -26,6 +26,19 @@ record struct Message(byte Kind, byte[] Payload)
         return new Message(body[0], body[1..]);
     }
 
+    /// <summary>Why the server refused the player. Built-in reasons are names such as "LegacyMultiplayer.4" (wrong version).</summary>
+    public string KickReason()
+    {
+        try
+        {
+            using var r = new BinaryReader(new MemoryStream(Payload));
+            r.ReadByte();
+            string text = r.ReadString();
+            return new string(text.Where(c => !char.IsControl(c)).Take(300).ToArray());
+        }
+        catch (Exception e) when (e is IOException or FormatException) { return "no reason given"; }
+    }
+
     /// <summary>The player's own platform info with its last field, "is host", set to true.</summary>
     public static Message AsHost(byte[] platformInfo)
     {
